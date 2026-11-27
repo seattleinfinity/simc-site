@@ -13,6 +13,9 @@ test('mailing-list security, persistence, and routing', async () => {
   let limited = false;
   let upstreamFails = false;
   let databaseFails = false;
+  let queueFails = false;
+  const queued = [];
+  const background = [];
   const env = {
     TURNSTILE_SITE_KEY: 'public-key',
     TURNSTILE_SECRET_KEY: 'private-key',
@@ -24,14 +27,19 @@ test('mailing-list security, persistence, and routing', async () => {
       if (databaseFails) throw new Error('private database details');
       return database.prepare(sql).run(email);
     } }) }) },
+    MAILING_LIST_SYNC: { send: async (message) => {
+      if (queueFails) throw new Error('private queue details');
+      queued.push(message);
+    } },
     ASSETS: { fetch: async () => new Response('static asset') },
   };
+  const ctx = { waitUntil: (promise) => background.push(promise) };
   const request = (body = { email: ' Student@Example.org ', token: 'test-token' }, headers = {}, path = '/api/subscribe', method = 'POST') => new Request(`https://seattleinfinity.org${path}`, {
     method,
     headers: { Origin: 'https://seattleinfinity.org', 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.1', ...headers },
     ...(method === 'POST' ? { body: typeof body === 'string' ? body : JSON.stringify(body) } : {}),
   });
-  const send = (body, headers, path, method) => worker.fetch(request(body, headers, path, method), env);
+  const send = (body, headers, path, method) => worker.fetch(request(body, headers, path, method), env, ctx);
   globalThis.fetch = async (url, options) => {
     verifyCalls++;
     assert.equal(url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
@@ -78,11 +86,28 @@ test('mailing-list security, persistence, and routing', async () => {
     assert.equal(saved.headers.get('Access-Control-Allow-Origin'), null);
     const first = await saved.json();
     assert.deepEqual(first, { ok: true });
+    await Promise.all(background.splice(0));
+    assert.deepEqual(queued, [{ type: 'sync' }]);
     assert.deepEqual(await (await send()).json(), first, 'duplicates do not reveal membership');
+    await Promise.all(background.splice(0));
+    assert.equal(queued.length, 1, 'duplicate signups do not enqueue redundant syncs');
     const rows = database.prepare('SELECT * FROM mailing_list_subscribers').all();
     assert.equal(rows.length, 1);
     assert.equal(rows[0].email, 'student@example.org');
     assert.match(rows[0].subscribed_at, /^\d{4}-\d\d-\d\dT/);
+    queueFails = true;
+    const logged = [];
+    const originalError = console.error;
+    console.error = (...parts) => logged.push(parts.join(' '));
+    try {
+      assert.equal((await send({ email: 'second@example.org', token: 'test-token' })).status, 200);
+      await Promise.all(background.splice(0));
+    } finally {
+      console.error = originalError;
+    }
+    assert.deepEqual(logged, ['Mailing-list sync enqueue failed']);
+    assert.equal(database.prepare('SELECT COUNT(*) AS n FROM mailing_list_subscribers').get().n, 2);
+    queueFails = false;
     // Single-use/replayed token rejection is authoritative at Siteverify.
     verification.success = false;
     assert.equal((await send()).status, 400);

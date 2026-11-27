@@ -37,7 +37,7 @@ Legacy URL redirects are authored in `redirects.json`. `npm run build` generates
 
 Cloudflare Workers Builds watches the production `main` branch and runs `npm run build` followed by `npx wrangler deploy` on every push.
 
-## Mailing list: one-time Cloudflare setup
+## Mailing list: Cloudflare and Google Sheets setup
 
 Both signup forms save addresses in a private D1 table. They do not send email or verify mailbox ownership. No email service, public subscriber API, or admin UI is required. Existing Google Form responses are not imported.
 
@@ -49,26 +49,45 @@ Both signup forms save addresses in a private D1 table. They do not send email o
    npx wrangler@4.94.0 d1 execute simc-mailing-list --remote --file worker/migrations/0001_mailing_list.sql
    ```
 
-3. Paste each key at its prompt (neither goes into Git):
+3. In Google Cloud, enable the **Google Sheets API**, create a service account, and create a JSON key for it. Use the private Drive copy `SIMC Mailing List Sync (D1)` and its existing `Mailing List` tab. Share the spreadsheet with the service account email as an **Editor** only after approving that access: Sheets permissions apply to the whole copy, including its original form responses and archived export. Share authorized teammates as **Viewers**. The Worker only writes to the `Mailing List` tab; the D1 table is the source of truth, so manual edits there are overwritten on the next sync.
+
+   The current D1 schema has only `email` and `subscribed_at`; the sheet contains those two columns. A new subscriber appears after its queue event is consumed. Direct D1 changes and missed queue events are reconciled every five minutes. Repeated events replace the tab contents from the full D1 snapshot, so they cannot append duplicate rows. The target tab is created if it is missing; other tabs are left alone.
+
+4. Create the queue and its dead-letter queue:
+
+   ```sh
+   npx wrangler@4.94.0 queues create mailing-list-sync
+   npx wrangler@4.94.0 queues create mailing-list-sync-dlq
+   ```
+
+5. Paste each key at its prompt (none goes into Git). For `GOOGLE_PRIVATE_KEY`, paste the `private_key` PEM value from the service-account JSON; the Worker accepts its normal multiline form:
 
    ```sh
    npx wrangler@4.94.0 secret put TURNSTILE_SITE_KEY
    npx wrangler@4.94.0 secret put TURNSTILE_SECRET_KEY
+   npx wrangler@4.94.0 secret put GOOGLE_CLIENT_EMAIL
+   npx wrangler@4.94.0 secret put GOOGLE_PRIVATE_KEY
+   npx wrangler@4.94.0 secret put GOOGLE_SHEET_ID
+   npx wrangler@4.94.0 secret put GOOGLE_SHEET_TAB_NAME
    ```
 
-4. Deploy using the existing `main` build, or run:
+   `GOOGLE_SHEET_ID` is the ID from the copied spreadsheet URL; `GOOGLE_SHEET_TAB_NAME` should be `Mailing List`.
+
+6. Deploy using the existing `main` build, or run:
 
    ```sh
    npm run build
    npx wrangler@4.94.0 deploy
    ```
 
-Wrangler prompts for Cloudflare login if needed. No build-time environment variables are needed. The public site key is served by `/api/mailing-list/config`; the secret stays in the Worker. Missing bindings or keys disable signup instead of showing a false success.
+Wrangler prompts for Cloudflare login if needed. No build-time environment variables are needed. The public site key is served by `/api/mailing-list/config`; credentials stay in the Worker. Missing Turnstile settings disable signup instead of showing a false success. A Sheets or Queue outage does not block signup; the five-minute reconciliation retries missed syncs. Queue failures use exponential delays from 30 to 480 seconds, then move to `mailing-list-sync-dlq` after five retries. A DLQ message requires investigation; the next scheduled reconciliation still attempts to restore the current D1 snapshot.
 
 After deployment, submit your own address and confirm its row in **D1 → simc-mailing-list → Console**. Addresses and signup timestamps are visible only to authorized Cloudflare account members. Handle removal requests sent through the form's “email us” link there, and use your mailing provider's confirmation/unsubscribe flow before sending campaigns. This feature only collects addresses; Turnstile does not prove ownership of an email address.
 
 Security: server-verified Turnstile tokens with hostname/action checks, same-origin JSON requests, a 4 KB body limit, email validation, parameterized SQL, case-insensitive deduplication, and identical new/existing responses. The configured rate limit is 10 attempts per minute per IP per Cloudflare location; it is approximate, not a global quota. No addresses, IPs, or tokens are logged by application code. Basic browser security headers also cover static assets; the CSP restricts framing, forms, base URLs, and objects, but is not a complete script allowlist.
 
-Run `npm run test:mailing-list` with Node 22.13+ or 24, then `npm run build`. The regression check uses in-memory SQLite and mocked Cloudflare bindings/Siteverify, never the live list. `npm run dev` and `npm run preview` only serve the frontend; use `npx wrangler@4.94.0 dev` for the Worker after configuring a local D1 database and local Turnstile keys. Live signup still needs the deployment check above.
+The initial full sync is queued automatically by the Cron Trigger, no later than five minutes after the trigger is active. Cloudflare notes trigger changes can take up to 15 minutes to propagate. Check the `mailing-list-sync` queue and its consumer logs for failures; inspect the DLQ if messages exhaust retries. After fixing credentials or Sheet permissions, the next scheduled run resends the full snapshot.
 
-Cloudflare references: [D1 setup](https://developers.cloudflare.com/d1/get-started/), [Turnstile validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), [rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/).
+Run `npm run test:mailing-list` with Node 22.13+ or 24, then `npm run build`. Tests use in-memory SQLite and mocked Cloudflare bindings, Turnstile, and Google API calls; they never read or write the live list or spreadsheet. `npm run dev` and `npm run preview` only serve the frontend; use `npx wrangler@4.94.0 dev` for the Worker after configuring local D1, local Turnstile keys, and mock/test Sheets credentials. Live signup and sync still need the deployment check above.
+
+Cloudflare references: [D1 setup](https://developers.cloudflare.com/d1/get-started/), [Turnstile validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), [Queues](https://developers.cloudflare.com/queues/get-started/), [Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/), and [rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/).

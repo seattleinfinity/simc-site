@@ -1,5 +1,7 @@
 import redirectTargets from '../redirects.json' with { type: 'json' };
 import { mailingList } from './mailing-list.js';
+import { enqueueMailingListSync } from './sync-queue.js';
+import { syncMailingListToSheets } from './sheets-sync.js';
 
 const SITE_ORIGIN = 'https://seattleinfinity.org';
 
@@ -8,9 +10,9 @@ const SITE_ORIGIN = 'https://seattleinfinity.org';
 export const PERMANENT_REDIRECTS = new Map(Object.entries(redirectTargets));
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const requestUrl = new URL(request.url);
-    if (requestUrl.pathname.startsWith('/api/')) return mailingList(request, env);
+    if (requestUrl.pathname.startsWith('/api/')) return mailingList(request, env, ctx);
     const redirectPath = PERMANENT_REDIRECTS.get(requestUrl.pathname);
     if (redirectPath && (request.method === 'GET' || request.method === 'HEAD')) {
       const destination = new URL(redirectPath, SITE_ORIGIN);
@@ -19,5 +21,21 @@ export default {
     }
 
     return env.ASSETS.fetch(request);
+  },
+
+  async queue(batch, env) {
+    try {
+      await syncMailingListToSheets(env);
+      batch.ackAll();
+    } catch {
+      console.error('Mailing-list Sheets sync failed; retrying from queue');
+      for (const message of batch.messages) {
+        message.retry({ delaySeconds: Math.min(30 * 2 ** Math.max(0, (message.attempts || 1) - 1), 900) });
+      }
+    }
+  },
+
+  async scheduled(_controller, env, ctx) {
+    ctx.waitUntil(enqueueMailingListSync(env));
   },
 };

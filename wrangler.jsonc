@@ -4,7 +4,14 @@
   "main": "./worker/index.js",
   "compatibility_date": "2026-08-26",
   "secrets": {
-    "required": ["TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"]
+    "required": [
+      "TURNSTILE_SITE_KEY",
+      "TURNSTILE_SECRET_KEY",
+      "GOOGLE_CLIENT_EMAIL",
+      "GOOGLE_PRIVATE_KEY",
+      "GOOGLE_SHEET_ID",
+      "GOOGLE_SHEET_TAB_NAME"
+    ]
   },
   "d1_databases": [
     {
@@ -19,6 +26,23 @@
       "simple": { "limit": 10, "period": 60 }
     }
   ],
+  "queues": {
+    "producers": [
+      { "binding": "MAILING_LIST_SYNC", "queue": "mailing-list-sync" }
+    ],
+    "consumers": [
+      {
+        "queue": "mailing-list-sync",
+        "max_batch_size": 10,
+        "max_batch_timeout": 2,
+        "max_retries": 5,
+        "retry_delay": 30,
+        "dead_letter_queue": "mailing-list-sync-dlq",
+        "max_concurrency": 1
+      }
+    ]
+  },
+  "triggers": { "crons": ["*/5 * * * *"] },
   "assets": {
     "directory": "./dist/client",
     "binding": "ASSETS",

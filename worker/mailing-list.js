@@ -1,3 +1,5 @@
+import { enqueueMailingListSync } from './sync-queue.js';
+
 const MAX_BODY_BYTES = 4096;
 
 const json = (body, status = 200, headers = {}) => Response.json(body, {
@@ -10,7 +12,7 @@ const json = (body, status = 200, headers = {}) => Response.json(body, {
   },
 });
 
-export async function mailingList(request, env) {
+export async function mailingList(request, env, ctx) {
   const url = new URL(request.url);
   const config = url.pathname === '/api/mailing-list/config';
   if (!config && url.pathname !== '/api/subscribe') return json({ error: 'Not found.' }, 404);
@@ -73,9 +75,14 @@ export async function mailingList(request, env) {
     if (result.success !== true || result.hostname !== url.hostname || result.action !== 'mailing_list') {
       return json({ error: 'Security check expired or failed. Please try again.' }, 400);
     }
-    await env.MAILING_LIST_DB.prepare(
+    const saved = await env.MAILING_LIST_DB.prepare(
       'INSERT INTO mailing_list_subscribers (email) VALUES (?) ON CONFLICT(email) DO NOTHING',
     ).bind(email).run();
+    if ((saved.meta?.changes ?? saved.changes ?? 0) > 0) {
+      const sync = enqueueMailingListSync(env);
+      if (ctx?.waitUntil) ctx.waitUntil(sync);
+      else await sync;
+    }
     // Identical response for new and existing addresses prevents subscriber lookup.
     return json({ ok: true });
   } catch {
