@@ -128,20 +128,36 @@ const SCHEDULE_MONTHS: Record<string, number> = {
   fall: 9,
   autumn: 9,
 };
-const CURRENT_MONTH = new Date().getMonth() + 1;
-const eventSortKey = (schedule?: string): number => {
+const CURRENT_DATE = new Date();
+CURRENT_DATE.setHours(0, 0, 0, 0);
+const eventSortKey = (schedule?: string): [boolean, number] => {
   const text = String(schedule || '').toLowerCase();
+  const exactDate = new Date(text);
+  if (!Number.isNaN(exactDate.getTime())) {
+    exactDate.setHours(0, 0, 0, 0);
+    return [exactDate < CURRENT_DATE, exactDate.getTime()];
+  }
   const months = [...new Set(Object.entries(SCHEDULE_MONTHS)
     .filter(([label]) => text.includes(label))
     .map(([, month]) => month))];
-  const phase = text.includes('early') ? 0 : text.includes('late') ? 2 : 1;
-  if (!months.length) return 120;
-  return Math.min(...months.map((month) => ((month - CURRENT_MONTH + 12) % 12) * 3 + phase));
+  // shortcut: vague dates use day 1/15/25, switch to exact dates when exact ordering matters.
+  const day = text.includes('early') ? 1 : text.includes('late') ? 25 : 15;
+  if (!months.length) return [true, Number.MAX_SAFE_INTEGER];
+  const nextDates = months.map((month) => {
+    const date = new Date(CURRENT_DATE.getFullYear(), month - 1, day);
+    if (date < CURRENT_DATE) date.setFullYear(date.getFullYear() + 1);
+    return date.getTime();
+  });
+  return [false, Math.min(...nextDates)];
 };
 
 export const UPCOMING_EVENTS = EVENT_ITEMS
   .filter(({ featured }) => featured)
-  .sort((a, b) => eventSortKey(a.date) - eventSortKey(b.date));
+  .sort((a, b) => {
+    const [aPast, aDate] = eventSortKey(a.date);
+    const [bPast, bDate] = eventSortKey(b.date);
+    return Number(aPast) - Number(bPast) || aDate - bDate;
+  });
 
 interface SourcePerson {
   name: string;

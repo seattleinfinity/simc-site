@@ -1,8 +1,8 @@
 ---
 layout: main
-title: SIMC Panels & Lectures
+title: SIMC Summer Camps Panel
 blurb: Math literacy panels and lectures from the SIMC community.
-schedule: Winter and summer
+schedule: November 28, 2026
 featured: true
 image: lecture-photo.jpg
 press_releases: 2023-11-23-2024-summer-math-camps-panel; 2023-07-13-simc-july-2023-math-and-coding-panel
