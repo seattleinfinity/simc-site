@@ -2,14 +2,12 @@
 layout: main
 title: SIMC 8 (Mock AMC 8)
 blurb: A mock AMC 8 for eighth graders and younger.
-schedule: Mid-January
+schedule: January 16, 2027
 featured: true
 aliases: SIME 8; SIMC 8
 press_releases: 2025-01-02-simc8announce; 2025-01-20-simc8concludion
 past_tests: simc8-2025; simc8-2026
 ---
-
-# {{ title }}
 
 SIMC 8 is SIMC's annual mock AMC 8 for students in eighth grade and younger, with 25 questions in 40 minutes.
 

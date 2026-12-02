@@ -8,8 +8,6 @@ press_releases: 2026-09-27-simc-tst-results; 2022-08-01-2022-23-hmmt-pumac-reg-o
 past_tests: simc-tst-2020; simc-tst-2021; simc-tst-2022; simc-tst-2023; simc-tst-2024; simc-tst-2025
 ---
 
-# {{ title }}
-
 SIMC TST is the annual team-selection competition for the teams SIMC sends to collegiate math tournaments, including HMMT, BMT, and SMT.
 
 Past TST materials and results are available in the past-test cards below.

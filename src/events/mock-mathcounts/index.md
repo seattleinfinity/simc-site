@@ -11,8 +11,6 @@ image: mathcounts-logo.jpg
 
 <img src="./mathcounts-logo.jpg" class=" object-cover w-full max-h-96 mt-12 rounded-xl">
 
-# {{ title }}
-
 SIMC MATHCOUNTS is an annual mock MATHCOUNTS competition for elementary and middle school students, with sprint, target, team, and countdown rounds.
 
 Recent editions were held in March 2025 and March 2026.
