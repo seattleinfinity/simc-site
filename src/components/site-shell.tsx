@@ -50,10 +50,6 @@ function Header() {
 
   return (
     <>
-      <div className="event-registration-banner" role="region" aria-label="SIMC 10 registration">
-        <p>Register for SIMC 10 on Sunday, October 25, from 2:30 pm to 5 pm.</p>
-        <a href="https://tinyurl.com/simc-10" target="_blank" rel="noreferrer">Register now</a>
-      </div>
       <header className="site-header">
         <Logo inverse />
         <nav id="main-navigation" className={`main-nav ${menuOpen ? 'main-nav-open' : ''}`} aria-label="Main navigation">
