@@ -10,7 +10,7 @@ import {
   PRESS_CONTENT,
   type ContentRecord,
 } from '../content';
-import { formatTestYear, TEST_CARD_DESCRIPTIONS, UPCOMING_EVENTS } from '../data/site';
+import { formatTestYear, testSchoolYear, TEST_CARD_DESCRIPTIONS, UPCOMING_EVENTS } from '../data/site';
 
 function TestArchiveCard({ test }: { test: ContentRecord }) {
   return (
@@ -62,12 +62,12 @@ export function EventsPage() {
 
 export function ResourcesPage({ onlyTests = false }: { onlyTests?: boolean } = {}) {
   const tests = Object.values(PAST_TEST_CONTENT_BY_SLUG);
-  const grouped = Array.from(new Set(tests.map((test) => Number(test.year))))
+  const grouped = Array.from(new Set(tests.map((test) => testSchoolYear(test.year, test.hosted_date))))
     .sort((a, b) => b - a)
     .map((year) => ({
       year,
       tests: tests
-        .filter((test) => Number(test.year) === year)
+        .filter((test) => testSchoolYear(test.year, test.hosted_date) === year)
         .sort((a, b) => (Date.parse(b.hosted_date || '') || 0) - (Date.parse(a.hosted_date || '') || 0) || a.title.localeCompare(b.title)),
     }));
   const resources = PAGE_CONTENT_BY_SLUG.resources;

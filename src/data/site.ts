@@ -29,6 +29,14 @@ export const SPONSORS: Sponsor[] = [
 
 export const AWARDS_BY_YEAR: AwardsYear[] = [
   {
+    year: '2026 — 2027',
+    rows: 1,
+    awards: [
+      ['PUMaC 2026', '2nd'],
+      ['PUMaC Team+Power 2026', '2nd'],
+    ],
+  },
+  {
     year: '2025 — 2026',
     rows: 4,
     awards: [
@@ -213,6 +221,16 @@ export const TEST_CARD_DESCRIPTIONS: Record<string, string> = {
   'mock-mathcounts': 'A practice MATHCOUNTS competition.',
   elementary: 'A practice elementary math competition.',
   tst: 'A team selection test for math tournaments.',
+};
+
+export const testSchoolYear = (year?: string | number, hostedDate?: string): number => {
+  const dateText = String(hostedDate || '');
+  const hasMonth = /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/i.test(dateText)
+    || /^\d{4}[-/]\d{1,2}(?:[-/]\d{1,2})?$/.test(dateText);
+  const date = new Date(dateText);
+  if (hasMonth && !Number.isNaN(date.getTime())) return date.getFullYear() + (date.getMonth() >= 8 ? 1 : 0);
+  // shortcut: year-only hosted dates follow the year field until their month is known.
+  return Number(year);
 };
 
 export const formatTestYear = (year?: string | number): string => {

@@ -16,6 +16,7 @@ export interface ContentRecord {
   date?: string;
   dateValue?: Date;
   image?: string;
+  registrationLink?: string;
   type?: string;
   layout?: string;
   tags?: string;
@@ -172,6 +173,7 @@ const parseRecord = (path: string, raw: string): ContentRecord => {
     date: formatDate(parsed.data.date) || rawDate || '',
     description: stringValue(parsed.data.blurb) || '',
     image: resolveLocalAsset(path, stringValue(parsed.data.image)),
+    registrationLink: stringValue(parsed.data.registration_link),
     problemPdfs: splitMaterials(path, parsed.data.problem_pdfs),
     solutionLinks: splitMaterials(path, parsed.data.solution_links),
     sourceLinks: splitMaterials(path, parsed.data.source_links),

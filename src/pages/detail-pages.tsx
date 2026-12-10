@@ -10,7 +10,7 @@ import {
   PRESS_CONTENT_BY_SLUG,
   type ContentRecord,
 } from '../content';
-import { formatTestYear, TEST_CATEGORY_LABELS } from '../data/site';
+import { formatTestYear, testSchoolYear, TEST_CATEGORY_LABELS } from '../data/site';
 import { NotFoundPage } from './static-pages';
 
 export function PastTestDetailPage() {
@@ -20,7 +20,7 @@ export function PastTestDetailPage() {
   return (
     <main>
       <section className="announcement-hero">
-        <p className="card-kicker card-kicker-light">{TEST_CATEGORY_LABELS[test.category || ''] || 'SIMC test'} · {formatTestYear(test.year)}</p>
+        <p className="card-kicker card-kicker-light">{TEST_CATEGORY_LABELS[test.category || ''] || 'SIMC test'} · {formatTestYear(testSchoolYear(test.year, test.hosted_date))}</p>
         <h1>{test.title}</h1>
         <Button href="/past-tests" tone="light">Back to past tests</Button>
       </section>
@@ -69,6 +69,7 @@ function SourceArticlePage({ article, backHref, backLabel }: SourceArticlePagePr
       <section className="announcement-hero">
         <p className="card-kicker card-kicker-light">{article.date}</p>
         <h1><RichTitle>{article.title}</RichTitle></h1>
+        {article.registrationLink && <Button href={article.registrationLink} external>Register</Button>}
         <Button href={backHref} tone="light">{backLabel}</Button>
       </section>
       <SignupBanner />
