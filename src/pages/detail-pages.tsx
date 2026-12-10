@@ -73,7 +73,7 @@ function SourceArticlePage({ article, backHref, backLabel }: SourceArticlePagePr
       </section>
       <SignupBanner />
       {article.registrationLink && <section className="event-registration-cta" aria-label="Event registration">
-        <Button href={article.registrationLink} external>Register for this event</Button>
+        <Button href={article.registrationLink} external tone="light">Register for this event</Button>
       </section>}
       <article className="announcement-article">
         {article.image && <SourceImage src={article.image} className="announcement-image" alt={article.title + ' source image'} />}
