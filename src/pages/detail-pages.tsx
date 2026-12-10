@@ -28,9 +28,9 @@ export function PastTestDetailPage() {
         <h2>{test.title}</h2>
         <section className="past-test-problems">
           <h3>Problems</h3>
-          {test.problemPdfs.length ? test.problemPdfs.map((material, index) => material.embedSrc && material.embedSrc !== material.href
+          {test.problemPdfs.length ? test.problemPdfs.map((material, index) => material.embedSrc
             ? <iframe key={material.embedSrc} title={test.title + ' problems PDF ' + (index + 1)} src={material.embedSrc} loading="lazy" />
-            : <a key={material.href} href={material.href} target="_blank" rel="noreferrer">Open problem PDF</a>)
+            : <a key={material.href} href={material.href} target="_blank" rel="noreferrer">Open problem source</a>)
             : <p>No direct problem PDF is available in the source archive.</p>}
         </section>
         <section className="past-test-solutions">
@@ -69,10 +69,12 @@ function SourceArticlePage({ article, backHref, backLabel }: SourceArticlePagePr
       <section className="announcement-hero">
         <p className="card-kicker card-kicker-light">{article.date}</p>
         <h1><RichTitle>{article.title}</RichTitle></h1>
-        {article.registrationLink && <Button href={article.registrationLink} external>Register</Button>}
         <Button href={backHref} tone="light">{backLabel}</Button>
       </section>
       <SignupBanner />
+      {article.registrationLink && <section className="event-registration-cta" aria-label="Event registration">
+        <Button href={article.registrationLink} external>Register for this event</Button>
+      </section>}
       <article className="announcement-article">
         {article.image && <SourceImage src={article.image} className="announcement-image" alt={article.title + ' source image'} />}
         <MarkdownBody source={article.body} />
