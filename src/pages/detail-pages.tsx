@@ -28,9 +28,9 @@ export function PastTestDetailPage() {
         <h2>{test.title}</h2>
         <section className="past-test-problems">
           <h3>Problems</h3>
-          {test.problemPdfs.length ? test.problemPdfs.map((material, index) => material.embedSrc
+          {test.problemPdfs.length ? test.problemPdfs.map((material, index) => material.embedSrc && material.embedSrc !== material.href
             ? <iframe key={material.embedSrc} title={test.title + ' problems PDF ' + (index + 1)} src={material.embedSrc} loading="lazy" />
-            : <a key={material.href} href={material.href} target="_blank" rel="noreferrer">Open problem source</a>)
+            : <a key={material.href} href={material.href} target="_blank" rel="noreferrer">Open problem PDF</a>)
             : <p>No direct problem PDF is available in the source archive.</p>}
         </section>
         <section className="past-test-solutions">
