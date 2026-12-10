@@ -212,7 +212,7 @@ h3 { font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif; font-si
 .signup-banner > .button { width: 205px; min-width: 205px; align-self: flex-start; }
 
 .event-registration-cta { display: flex; width: 100%; padding: 8px 80px; background: var(--bg); }
-.event-registration-cta .button { width: 100%; min-width: 0; }
+.event-registration-cta .button { width: min(100%, 720px); min-width: 0; margin-inline: auto; }
 
 .page-intro { display: flex; width: 100%; height: 243px; flex-direction: column; gap: 20px; padding: 60px 80px; background: var(--accent); color: var(--on-accent); }
 .page-intro h1 { color: var(--on-accent); }
@@ -259,6 +259,7 @@ h3 { font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif; font-si
 .resource-card .markdown-content a { color: var(--text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 .announcement-article { display: flex; width: 100%; min-height: 915px; height: auto; align-items: center; flex-direction: column; gap: 40px; padding: 60px 0 100px; background: var(--bg); }
+.event-registration-cta + .announcement-article { padding-top: 24px; }
 .announcement-article h2, .announcement-article .markdown-content, .announcement-image, .announcement-article .article-related { width: 720px; }
 .announcement-article h2 { height: auto; line-height: 46px; text-align: left; }
 .announcement-image { height: auto; object-fit: contain; flex: 0 0 auto; }
