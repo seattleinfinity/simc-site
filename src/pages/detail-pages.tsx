@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router';
 import { PressCard, SourceImage } from '../components/content-card';
 import { MarkdownBody, RichTitle } from '../components/markdown-content';
 import { MasonryGrid } from '../components/masonry-grid';
-import { Button, SignupBanner } from '../components/site-shell';
+import { Button } from '../components/site-shell';
 import {
   EVENT_CONTENT_BY_SLUG,
   findContentRecord,
@@ -71,7 +71,6 @@ function SourceArticlePage({ article, backHref, backLabel }: SourceArticlePagePr
         <h1><RichTitle>{article.title}</RichTitle></h1>
         <Button href={backHref} tone="light">{backLabel}</Button>
       </section>
-      <SignupBanner />
       {article.registrationLink && <section className="event-registration-cta" aria-label="Event registration">
         <Button href={article.registrationLink} external tone="light">Register for this event</Button>
       </section>}

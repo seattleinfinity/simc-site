@@ -3,7 +3,6 @@ import { CompactCard, PressCard } from '../components/content-card';
 import { MarkdownBody } from '../components/markdown-content';
 import { MasonryGrid } from '../components/masonry-grid';
 import { Intro, YearRule } from '../components/page-primitives';
-import { SignupBanner } from '../components/site-shell';
 import {
   PAGE_CONTENT_BY_SLUG,
   PAST_TEST_CONTENT_BY_SLUG,
@@ -28,7 +27,6 @@ export function PressReleasesPage() {
   return (
     <main>
       <Intro title="Press releases" body="A collection of all our press releases." />
-      <SignupBanner />
       <section className="press-page-list">
         <h2>Latest press releases</h2>
         <MasonryGrid
@@ -46,7 +44,6 @@ export function EventsPage() {
   return (
     <main>
       <Intro title="Events" body="A collection of upcoming events from SIMC." />
-      <SignupBanner />
       <section className="events-page-list">
         <h2>Upcoming events</h2>
         <MasonryGrid
@@ -79,7 +76,6 @@ export function ResourcesPage({ onlyTests = false }: { onlyTests?: boolean } = {
   return (
     <main>
       <Intro title={onlyTests ? 'Past tests' : 'Resources'} body={onlyTests ? 'Past SIMC tests and competition materials.' : 'Online classes, YouTube channels, books, and past tests from SIMC.'} />
-      <SignupBanner />
       <section className="resources-tests">
         <h2>Past tests</h2>
         <div className="test-year-list">

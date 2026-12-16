@@ -3,7 +3,7 @@ import { PersonCard } from '../components/content-card';
 import { MarkdownBody } from '../components/markdown-content';
 import { MasonryGrid } from '../components/masonry-grid';
 import { Intro } from '../components/page-primitives';
-import { Button, SignupBanner } from '../components/site-shell';
+import { Button } from '../components/site-shell';
 import { PAGE_CONTENT_BY_SLUG, type ContentRecord } from '../content';
 import { CALENDAR_EMBED_URL, DISCORD_URL, EMAIL, PEOPLE } from '../data/site';
 
@@ -101,7 +101,6 @@ export function SlgPage() {
           alt="Students working on math problems at a SIMC event"
         />
       </section>
-      <SignupBanner />
       <section className="slg-page-list">
         <h2>Meet the Student Leadership Group</h2>
         <MasonryGrid
